@@ -7,7 +7,7 @@ EDITOR_IMAGE = pyxel.Image.from_image(
     os.path.join(os.path.dirname(__file__), EDITOR_IMAGE_FILE)
 )
 
-APP_WIDTH = 240
+APP_WIDTH = 240 + 192 # ビューアの幅を 64px から 256px に増やした分、ウィンドウの幅も広げる
 APP_HEIGHT = 180
 
 TOOL_SELECT = 0

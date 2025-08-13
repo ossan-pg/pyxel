@@ -4,6 +4,10 @@ from .settings import PANEL_FOCUS_BORDER_COLOR, PANEL_FOCUS_COLOR
 from .widgets import ScrollBar, Widget
 
 
+VIEWER_WIDTH = 256 + 1 + 1
+VIEWER_HEIGHT_IMAGE = 128 + 1 + 1
+VIEWER_HEIGHT_TILEMAP = 64 + 1 + 1
+
 class ImageViewer(Widget):
     def __init__(self, parent):
         """
@@ -17,19 +21,20 @@ class ImageViewer(Widget):
             help_message_var
         """
 
+        width = VIEWER_WIDTH
         if hasattr(parent, "tilemap_index_var"):
             y = 80
-            height = 66
+            height = VIEWER_HEIGHT_TILEMAP
             slider_amount = 8
             self._is_tilemap_mode = True
             self.copy_var("tilemap_index_var", parent)
         else:
             y = 16
-            height = 130
+            height = VIEWER_HEIGHT_IMAGE
             slider_amount = 16
             self._is_tilemap_mode = False
 
-        super().__init__(parent, 157, y, 66, height)
+        super().__init__(parent, 157, y, width, height)
         self._press_x = 0
         self._press_y = 0
         self._drag_offset_x = 0
@@ -54,21 +59,14 @@ class ImageViewer(Widget):
         self.new_var("focus_h_var", 1 if self._is_tilemap_mode else 2)
 
         # Initialize horizontal scroll bar
-        self._h_scroll_bar = ScrollBar(
-            self,
-            0,
-            height - 1,
-            width=66,
-            scroll_amount=32,
-            slider_amount=8,
-            value=0,
-        )
-        self.copy_var("viewport_x_var", self._h_scroll_bar, "value_var")
+        # 水平スクロールバーはなくなったため viewport_x_var も削除してよいが、
+        # 参照箇所が複数あるためひとまず 0 を設定して影響を最小限にする。
+        self.new_var("viewport_x_var", 0)
 
         # Initialize vertical scroll bar
         self._v_scroll_bar = ScrollBar(
             self,
-            65,
+            width - 1,
             0,
             height=height,
             scroll_amount=32,
@@ -92,11 +90,8 @@ class ImageViewer(Widget):
         return min(max(value, 0), 32 - self.focus_w_var)
 
     def __on_focus_x_change(self, value):
-        fx = self.focus_x_var
-        fw = self.focus_w_var
-        vx = self.viewport_x_var
-        vw = 8
-        self.viewport_x_var += min(fx - vx, 0) + max(fx + fw - vx - vw, 0)
+        # 横スライドはなし
+        pass
 
     def __on_focus_y_set(self, value):
         return min(max(value, 0), 32 - self.focus_h_var)
@@ -114,7 +109,6 @@ class ImageViewer(Widget):
             self._press_x = self.focus_x_var
             self._press_y = self.focus_y_var
         elif key == pyxel.MOUSE_BUTTON_RIGHT:
-            self._drag_offset_x = 0
             self._drag_offset_y = 0
 
     def __on_mouse_drag(self, key, x, y, dx, dy):
@@ -130,12 +124,7 @@ class ImageViewer(Widget):
             else:
                 self.__on_mouse_down(key, x, y)
         elif key == pyxel.MOUSE_BUTTON_RIGHT:
-            self._drag_offset_x -= dx
             self._drag_offset_y -= dy
-            if abs(self._drag_offset_x) >= 8:
-                offset = self._drag_offset_x // 8
-                self.viewport_x_var += offset
-                self._drag_offset_x -= offset * 8
             if abs(self._drag_offset_y) >= 8:
                 offset = self._drag_offset_y // 8
                 self.viewport_y_var += offset

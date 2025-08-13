@@ -40,7 +40,7 @@ class App(Widget):
             sys.exit(1)
 
         # Initialize Pyxel
-        pyxel.init(APP_WIDTH, APP_HEIGHT, quit_key=pyxel.KEY_NONE)
+        pyxel.init(APP_WIDTH, APP_HEIGHT, quit_key=pyxel.KEY_NONE, display_scale=4)
         pyxel.mouse(True)
         colors = pyxel.colors.to_list()
         self._set_title(original_resource_file)
